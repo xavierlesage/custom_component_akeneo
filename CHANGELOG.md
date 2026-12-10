@@ -32,7 +32,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   - Vérifié avec 7 tests unitaires et sur une fausse API Akeneo locale.
     Simulation sur le PIM Courrèges, famille `body` : 13 sous-modèles en
     8 groupes, aucun code article manquant, 1 couleur réellement absente
-    d'une liste (`225JBD131JS02200079`).
+    d'une liste (`225JBD131JS02200079`), corrigée avec `--apply` sur `body`.
+  - Simulation sur les 21 familles du sandbox Courrèges (10/12/2026) :
+    787 sous-modèles couleur en 463 groupes, 750 inchangés, 37 à écrire
+    (31 à modifier, 6 à créer, uniquement des ajouts) dans 9 modèles matière,
+    aucune remarque ni variante écartée ; 6 s, 36 appels API. Journal transmis
+    au client (`logs/`, non versionné). **Écriture en attente du GO client.**
 - `CHANGELOG.md` : ce fichier.
 - **Nouvelle extension `recipe-product-link-check/`** : panneau latéral de la
   fiche produit (position `pim.product.panel`). Sur les produits de la famille
