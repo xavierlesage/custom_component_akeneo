@@ -33,6 +33,19 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   ingrédients). Déployé sur le sandbox.
 
 ### Modifié
+- **« Ingrédients : JSON invalides » devient « Dashboard incohérences »**, la
+  vue synthétique de toutes les erreurs du PIM. Dossier renommé
+  `ingredients-json-report/` → `inconsistencies-dashboard/` ; même extension
+  dans le PIM (identifiant interne `ingredients_json_report` conservé, avec ses
+  réglages de visibilité). Trois sections, précédées d'un résumé et de trois
+  chiffres clés cliquables :
+  - JSON `mode_expression` mal formés (ingrédients) ;
+  - recettes : ingrédients non cités dans les étapes, ou cités dans une étape
+    mais inconnus du tableau général ;
+  - recettes : produits liés d'une famille interdite (`specifique`, `recette`).
+  Les contrôles sont importés des deux autres extensions, pas réécrits.
+  Vérifié sur le sandbox : 83 incohérences (1 + 25 + 57), 31 appels API,
+  ~10 s. Déployé sur le sandbox.
 - `recipe-product-link-check` : renommée « Suivi des incohérences » et
   déplacée du panneau latéral (`pim.product.panel`, où Akeneo affichait le
   titre générique « Extension Panel ») vers un onglet du menu de gauche de la

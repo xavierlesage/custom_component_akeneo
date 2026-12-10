@@ -1,0 +1,14 @@
+{
+  "position": "pim.activity.navigation.tab",
+  "name": "ingredients_json_report",
+  "type": "sdk_script",
+  "file": "dist/inconsistencies-dashboard.js",
+  "configuration": {
+    "default_label": "Dashboard incohérences",
+    "labels": {
+      "fr_FR": "Dashboard incohérences",
+      "en_US": "Inconsistencies dashboard"
+    }
+  },
+  "credentials": []
+}

@@ -1,6 +1,6 @@
 {
-  "name": "ingredients-json-report",
-  "description": "Akeneo custom component: report of ingredient records with an invalid mode_expression JSON",
+  "name": "inconsistencies-dashboard",
+  "description": "Akeneo custom component: global dashboard of all inconsistencies in the PIM",
   "private": true,
   "version": "0.0.0",
   "type": "module",

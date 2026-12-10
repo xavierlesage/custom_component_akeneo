@@ -11,7 +11,7 @@ import type {JsonValidationResult} from '../../record-json-validator/src/jsonVal
 export type InvalidValue = ValueCheck & {result: Extract<JsonValidationResult, {ok: false}>};
 export type InvalidRecord = {code: string; label: string; invalidValues: InvalidValue[]};
 
-type RawRecord = {code: string; values?: RecordValues};
+export type RawRecord = {code: string; values?: RecordValues};
 type RawLink = string | {href?: string} | undefined;
 type RawPage = {items?: unknown[]; links?: {next?: RawLink}; _links?: {next?: RawLink}};
 
@@ -21,6 +21,10 @@ const labelOf = (record: RawRecord, locale: string): string => {
   const match = labels.find(value => value.locale === locale) ?? labels.find(value => typeof value.data === 'string');
   return typeof match?.data === 'string' && match.data !== '' ? match.data : record.code;
 };
+
+/** Libellé de chaque ingrédient (code → libellé), pour les autres sections du tableau de bord. */
+export const ingredientLabels = (records: RawRecord[], locale: string): Map<string, string> =>
+  new Map(records.map(record => [record.code, labelOf(record, locale)]));
 
 export const findInvalidRecords = (records: RawRecord[], attributeCode: string, locale: string): InvalidRecord[] =>
   records.flatMap(record => {

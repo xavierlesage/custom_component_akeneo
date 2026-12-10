@@ -74,7 +74,7 @@ attributs des étapes (`STEP_ATTRIBUTES`).
 
 ```bash
 cd recipe-product-link-check
-cp ../ingredients-json-report/.env .env    # mêmes identifiants de connexion
+cp ../inconsistencies-dashboard/.env .env     # mêmes identifiants de connexion
 sed -i '/^EXTENSION_UUID=/s/=.*/=/' .env    # chaque extension a son propre identifiant
 make create     # première fois
 make update     # mises à jour
