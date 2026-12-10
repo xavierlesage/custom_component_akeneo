@@ -22,6 +22,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   - Codes d'attributs (code article, modèle matière) à confirmer dans `.env`.
   - Une valeur actuelle qui contient les mêmes codes dans un autre ordre est
     considérée comme inchangée : pas de réécriture inutile.
+  - Déploiement sur un serveur du client : `DEPLOY.md` (prérequis à demander,
+    préparation Akeneo, installation, crontab horaire, surveillance, codes de
+    sortie) et lanceur `run.sh` (verrou, journal `logs/` horodaté avec
+    rotation, e-mail cron uniquement en cas d'échec).
+  - Le script fonctionne dès Node 18. Une erreur bloquante (réseau, accès)
+    affiche un message lisible et sort avec le code 1 ; une valeur non écrite
+    sort avec le code 2.
   - Vérifié avec 7 tests unitaires et sur une fausse API Akeneo locale.
     Simulation sur le PIM Courrèges, famille `body` : 13 sous-modèles en
     8 groupes, aucun code article manquant, 1 couleur réellement absente

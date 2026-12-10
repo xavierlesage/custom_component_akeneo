@@ -33,9 +33,9 @@ node related-colors.mjs --apply   # écriture, seulement après validation du ra
 npm test                  # tests unitaires du calcul
 ```
 
-Il faut Node 22 ou plus récent. Le script n'a aucune dépendance : pas de `npm install`.
+Il faut Node 18 ou plus récent. Le script n'a aucune dépendance : pas de `npm install`.
 
-Le jeton API est demandé à chaque exécution et reste en mémoire : rien n'est écrit dans `.env`. Le script peut être relancé sans risque, car il n'écrit que les différences. Il peut donc être planifié (cron) une fois validé.
+Le jeton API est demandé à chaque exécution et reste en mémoire : rien n'est écrit dans `.env`. Le script peut être relancé sans risque, car il n'écrit que les différences. Il peut donc être planifié (cron) une fois validé : voir [DEPLOY.md](DEPLOY.md), qui utilise le lanceur `run.sh`.
 
 Pour un premier essai, vous pouvez limiter le traitement à quelques familles avec `FAMILIES=code1,code2`.
 

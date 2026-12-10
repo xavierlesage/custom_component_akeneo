@@ -16,6 +16,12 @@ import { AkeneoClient } from './lib/akeneo.mjs';
 import { attributeLevel, buildPlan, valueFor } from './lib/compute.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
+
+// Erreur bloquante (réseau, authentification, droits…) : message lisible et code de sortie 1.
+process.on('uncaughtException', (e) => {
+  console.error(`ERREUR : ${e.message}${e.cause?.message ? ` (${e.cause.message})` : ''}`);
+  process.exit(1);
+});
 const APPLY = process.argv.includes('--apply');
 
 // ---------------------------------------------------------------- configuration
@@ -58,6 +64,7 @@ const asText = (v) => (v === null || v === undefined ? null : typeof v === 'obje
 const api = new AkeneoClient(cfg.host);
 await api.authenticate(cfg);
 const started = Date.now();
+console.log(`Démarrage : ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}`);
 console.log(`Mode : ${APPLY ? 'ÉCRITURE (--apply)' : 'SIMULATION (aucune écriture)'}`);
 
 // 1. Attribut cible
@@ -129,7 +136,8 @@ console.log(`Modèles produits lus : ${models.length} (dont ${subModels.length} 
 
 // 5. Plan
 const plan = buildPlan(subModels, { separator: cfg.separator, includeSelf: cfg.includeSelf, maxLength });
-const byStatus = Object.groupBy(plan, (r) => r.status);
+const byStatus = {};
+for (const r of plan) (byStatus[r.status] ??= []).push(r);
 const groupCount = new Set(plan.map((r) => r.groupKey).filter(Boolean)).size;
 
 console.log(`\nGroupes « modèle matière » : ${groupCount}`);
@@ -175,7 +183,11 @@ if (APPLY && toWrite.length) {
   console.log(`\nÉcriture : ${ok} sous-modèle(s) mis à jour, ${failures.length} échec(s).`);
   for (const f of failures) console.log(`  - ${f}`);
   if (failures.length) process.exitCode = 2;
-} else if (!APPLY) {
-  console.log('Simulation terminée : rien n’a été écrit dans le PIM.');
 }
+if (byStatus['erreur']) {
+  // Valeurs impossibles à écrire (trop longues) : code de sortie non nul pour alerter via cron.
+  console.log(`\n${byStatus['erreur'].length} valeur(s) en erreur, non écrite(s) : voir les remarques ci-dessus.`);
+  process.exitCode = 2;
+}
+if (!APPLY) console.log('Simulation terminée : rien n’a été écrit dans le PIM.');
 console.log(`${api.calls} appel(s) API, ${((Date.now() - started) / 1000).toFixed(1)} s.`);
