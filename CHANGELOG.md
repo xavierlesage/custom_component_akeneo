@@ -20,10 +20,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ### Déploiement
 - Les deux extensions ont été créées sur le PIM sandbox
   (`prosol-sandbox.cloud.akeneo.com`).
-- `make update` est refusé (403 « You are not allowed to access the web
-  API ») : le compte API peut créer une extension mais pas la modifier. En
-  attendant que ce droit lui soit donné (Système → Rôles → Permissions Web
-  API), il faut téléverser `dist/*.js` à la main dans Système → Extensions.
+- Code de l'entité confirmé : `ingredients` (823 enregistrements, dont 748
+  avec `mode_expression` renseigné).
+- La correction de pagination est en ligne sur le sandbox. Validé dans le
+  PIM : le tableau de bord affiche bien `brocoli` avec son JSON mal formé.
+- `make update` était d'abord refusé (403 « You are not allowed to access the
+  web API ») : le compte API pouvait créer une extension mais pas la modifier.
+  Résolu en ajoutant la permission sur les UI extensions au rôle de
+  l'utilisateur de la connexion (Système → Rôles → Permissions Web API).
+  Après un changement de permissions, il faut un jeton neuf : vider
+  `API_TOKEN`, `REFRESH_TOKEN` et `TOKEN_CREATED_AT` dans le `.env`, puis
+  relancer `make update`.
 
 ## [0.1.0] - 2026-12-10
 
