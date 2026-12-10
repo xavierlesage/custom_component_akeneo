@@ -1,0 +1,14 @@
+{
+  "position": "pim.reference-entity-record.tab",
+  "name": "record_json_validator",
+  "type": "sdk_script",
+  "file": "dist/record-json-validator.js",
+  "configuration": {
+    "default_label": "Contrôle JSON",
+    "labels": {
+      "fr_FR": "Contrôle JSON",
+      "en_US": "JSON check"
+    }
+  },
+  "credentials": []
+}

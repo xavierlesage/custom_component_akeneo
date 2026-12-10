@@ -1,0 +1,14 @@
+{
+  "position": "pim.activity.navigation.tab",
+  "name": "ingredients_json_report",
+  "type": "sdk_script",
+  "file": "dist/ingredients-json-report.js",
+  "configuration": {
+    "default_label": "Ingrédients : JSON invalides",
+    "labels": {
+      "fr_FR": "Ingrédients : JSON invalides",
+      "en_US": "Ingredients: invalid JSON"
+    }
+  },
+  "credentials": []
+}
