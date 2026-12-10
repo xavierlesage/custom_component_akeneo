@@ -1,13 +1,13 @@
 {
-  "position": "pim.product.panel",
+  "position": "pim.product.tab",
   "name": "recipe_product_link_check",
   "type": "sdk_script",
   "file": "dist/recipe-product-link-check.js",
   "configuration": {
-    "default_label": "Contrôle des produits liés",
+    "default_label": "Suivi des incohérences",
     "labels": {
-      "fr_FR": "Contrôle des produits liés",
-      "en_US": "Linked products check"
+      "fr_FR": "Suivi des incohérences",
+      "en_US": "Inconsistency tracking"
     }
   },
   "credentials": []

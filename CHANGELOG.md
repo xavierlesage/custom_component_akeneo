@@ -19,8 +19,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
     colonne, ni par une extension.
   - Vérifié sur les données du sandbox : 626 recettes, 3 168 liens, dont
     57 vers `specifique` dans 51 recettes.
-  - Créée sur le PIM sandbox (UUID `b193b8f9-…`). À restreindre ou désactiver
-    tant que le client n’est pas prévenu.
+  - Créée sur le PIM sandbox (UUID `b193b8f9-…`), visible uniquement par
+    l'intégrateur (Filter by users) tant que le client n'est pas prévenu.
+
+### Modifié
+- `recipe-product-link-check` : renommée « Suivi des incohérences » et
+  déplacée du panneau latéral (`pim.product.panel`, où Akeneo affichait le
+  titre générique « Extension Panel ») vers un onglet du menu de gauche de la
+  fiche produit (`pim.product.tab`). Déployé sur le sandbox.
+- `common/update-extension.mjs` : la mise à jour conserve désormais les
+  restrictions de visibilité (e-mails, groupes d'utilisateurs) réglées dans le
+  PIM, et vérifie après coup qu'elles n'ont pas changé. Le script du SDK les
+  aurait effacées, rendant l'extension visible par tous.
 
 ### Corrigé
 - **Tableau de bord : seuls les 100 premiers ingrédients étaient analysés.**

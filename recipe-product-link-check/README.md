@@ -1,7 +1,8 @@
 # Contrôle des produits liés des recettes (Akeneo SaaS)
 
-Custom component (SDK script) affiché dans le **panneau latéral** de la fiche
-produit (position `pim.product.panel`).
+Custom component (SDK script) affiché comme **onglet « Suivi des
+incohérences »** dans le menu de gauche de la fiche produit (position
+`pim.product.tab`).
 
 Sur les produits de la famille **Recette**, il contrôle la colonne « Lien
 produit » (`produit_lie`) de l'attribut tableau **Ingrédients**
@@ -11,17 +12,17 @@ famille interdite :
 - `specifique` (« Produit spécifique ») ;
 - `recette` (« Recette »).
 
-Les autres familles sont autorisées. Pour chaque ligne en erreur, le panneau
+Les autres familles sont autorisées. Pour chaque ligne en erreur, l’onglet
 affiche un picto danger rouge, le numéro de ligne, l'ingrédient, le produit lié
 (cliquable, pour l'ouvrir) et sa famille. Sur les autres familles de produits,
-le panneau indique simplement que le contrôle ne s'applique pas.
+l'onglet indique simplement que le contrôle ne s'applique pas.
 
 ## Limites
 
 - **Contrôle après coup.** La fenêtre de sélection d'Akeneo ne peut pas être
   filtrée : ni la configuration de la colonne « Lien produit », ni une
-  extension ne permettent de limiter les familles proposées. Le panneau
-  contrôle donc la version **enregistrée** du produit. Après une modification,
+  extension ne permettent de limiter les familles proposées.
+  L'onglet contrôle donc la version **enregistrée** du produit. Après une modification,
   il faut enregistrer puis cliquer sur « Revérifier ».
 - **Produits introuvables.** Un produit lié introuvable (supprimé, ou non
   visible avec les droits de l'utilisateur) n'est pas contrôlé ; leur nombre
@@ -53,5 +54,8 @@ npm test        # tests unitaires
 
 - Le lien vers le produit lié navigue vers `#/enrich/product/<uuid>` (chemin
   donné par la documentation du SDK).
-- Le panneau se charge à l'ouverture de la fiche. Après un enregistrement dans
-  le formulaire, utilisez « Revérifier » si le panneau n'est pas rechargé.
+- Après un enregistrement dans le formulaire, utilisez « Revérifier » si
+  l'onglet n'est pas rechargé.
+- Position de l'onglet dans le menu : la documentation Akeneo ne dit pas où
+  les onglets d'extension se placent par rapport aux onglets natifs ; le poids
+  (`weight`) ne règle l'ordre qu'entre extensions.
