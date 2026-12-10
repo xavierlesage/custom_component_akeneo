@@ -7,6 +7,20 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
 ### Ajouté
 - `CHANGELOG.md` : ce fichier.
+- **Nouvelle extension `recipe-product-link-check/`** : panneau latéral de la
+  fiche produit (position `pim.product.panel`). Sur les produits de la famille
+  `recette`, il contrôle la colonne `produit_lie` (type « Lien produit ») de
+  l'attribut tableau `ingredients`, et signale en rouge chaque ligne dont le
+  produit lié appartient à une famille interdite (`specifique`, `recette`).
+  Affiche le numéro de ligne, l'ingrédient, le produit lié (cliquable) et sa
+  famille. Bouton « Revérifier ».
+  - Choix de l'option « contrôle après coup » : la fenêtre de sélection
+    d'Akeneo ne peut pas être filtrée par famille, ni par configuration de la
+    colonne, ni par une extension.
+  - Vérifié sur les données du sandbox : 626 recettes, 3 168 liens, dont
+    57 vers `specifique` dans 51 recettes.
+  - Créée sur le PIM sandbox (UUID `b193b8f9-…`). À restreindre ou désactiver
+    tant que le client n’est pas prévenu.
 
 ### Corrigé
 - **Tableau de bord : seuls les 100 premiers ingrédients étaient analysés.**

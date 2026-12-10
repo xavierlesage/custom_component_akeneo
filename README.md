@@ -1,12 +1,13 @@
-# Custom components Akeneo : contrôle JSON des ingrédients
+# Custom components Akeneo : contrôles des ingrédients et des recettes
 
-Deux extensions Akeneo SaaS (SDK scripts) autour de l'attribut `mode_expression`
-de l'entité référentielle des ingrédients :
+Extensions Akeneo SaaS (SDK scripts) pour fiabiliser les ingrédients et les
+recettes :
 
 | Dossier | Position | Rôle |
 |---|---|---|
 | [`record-json-validator/`](record-json-validator/README.md) | Onglet de la fiche d'un enregistrement | Saisie de `mode_expression`, avec contrôle du JSON à la sortie du champ et enregistrement bloqué si le JSON est mal formé |
 | [`ingredients-json-report/`](ingredients-json-report/README.md) | Menu Activité | Liste de tous les ingrédients dont le JSON est mal formé, avec un lien vers chaque fiche |
+| [`recipe-product-link-check/`](recipe-product-link-check/README.md) | Panneau latéral de la fiche produit | Sur les recettes, signale les ingrédients liés à un produit des familles interdites (`specifique`, `recette`) |
 | `common/` | — | Scripts de build et de déploiement issus de [akeneo/extension-sdk](https://github.com/akeneo/extension-sdk) |
 
 Chaque extension se déploie séparément depuis son dossier (`make start` la
