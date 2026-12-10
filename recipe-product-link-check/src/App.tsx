@@ -9,12 +9,21 @@ import {
   STEP_ATTRIBUTES,
   TABLE_ATTRIBUTE,
 } from './config.ts';
-import {extractLinkedRows, findForbiddenRows, linkKey, type ForbiddenRow, type TableValue} from './checkLinks.ts';
+import {
+  extractLinkedRows,
+  findDisabledRows,
+  findForbiddenRows,
+  linkKey,
+  type DisabledRow,
+  type ForbiddenRow,
+  type RowWithEntity,
+  type TableValue,
+} from './checkLinks.ts';
 import {checkSteps, type StepsCheck} from './checkSteps.ts';
 import {loadLinkedEntities} from './loadLinkedEntities.ts';
 import {loadIngredientLabels} from './ingredientLabels.ts';
 
-type LinksResult = {checked: number; unknown: number; forbidden: ForbiddenRow[]};
+type LinksResult = {checked: number; unknown: number; forbidden: ForbiddenRow[]; disabled: DisabledRow[]};
 type StepsResult = StepsCheck & {labels: Map<string, string>};
 
 type State =
@@ -92,6 +101,7 @@ function App() {
           checked: rows.length,
           unknown: rows.filter(row => !entities.has(linkKey(row.link))).length,
           forbidden: findForbiddenRows(rows, entities, FORBIDDEN_FAMILIES),
+          disabled: findDisabledRows(rows, entities),
         },
         steps: {...steps, labels},
       });
@@ -117,13 +127,13 @@ function App() {
   const ingredientName = (code: string, title: string | null = null) => steps.labels.get(code) ?? title ?? code;
   const stepIssues = steps.unusedInSteps.length + steps.missingFromMain.length;
 
-  const openProduct = (row: ForbiddenRow) => {
+  const openProduct = (row: RowWithEntity) => {
     if (row.link.type === 'product') globalThis.PIM.navigate.internal(`#/enrich/product/${row.link.id}`);
   };
 
   return (
     <div style={{padding: '10px 0', display: 'flex', flexDirection: 'column', gap: 12}}>
-      <Summary issues={links.forbidden.length + stepIssues} />
+      <Summary issues={links.forbidden.length + links.disabled.length + stepIssues} />
 
       {/* Section 1 : produits liés */}
       <SectionTitle>
@@ -166,7 +176,38 @@ function App() {
         </p>
       )}
 
-      {/* Section 2 : ingrédients et étapes */}
+      {/* Section 2 : produits liés désactivés */}
+      <SectionTitle>
+        <SectionTitle.Title level="secondary">Alerte sur produits désactivés</SectionTitle.Title>
+      </SectionTitle>
+      {links.disabled.length === 0 ? (
+        <Ok>{links.checked === 0 ? 'Aucun produit lié dans les ingrédients.' : 'Aucun produit lié désactivé.'}</Ok>
+      ) : (
+        <>
+          <Helper level="error">
+            {links.disabled.length} {plural(links.disabled.length, 'ingrédient est lié', 'ingrédients sont liés')} à un produit
+            désactivé dans le PIM. Remplacez le produit lié dans l’attribut « Ingrédients », ou réactivez le produit.
+          </Helper>
+          {links.disabled.map(row => (
+            <ErrorRow key={`disabled|${row.locale}|${row.scope}|${row.rowNumber}`}>
+              <div>
+                <strong>
+                  Ligne {row.rowNumber} · {row.ingredient}
+                </strong>
+                {(row.locale || row.scope) && (
+                  <span style={{color: GREY}}> ({[row.locale, row.scope].filter(Boolean).join(' · ')})</span>
+                )}
+              </div>
+              <div>
+                Produit lié : <Link onClick={() => openProduct(row)}>{row.entity.label}</Link>
+              </div>
+              <div style={{color: RED}}>Produit désactivé</div>
+            </ErrorRow>
+          ))}
+        </>
+      )}
+
+      {/* Section 3 : ingrédients et étapes */}
       <SectionTitle>
         <SectionTitle.Title level="secondary">Ingrédients et étapes</SectionTitle.Title>
       </SectionTitle>

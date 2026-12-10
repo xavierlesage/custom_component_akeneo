@@ -32,6 +32,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   l'onglet. Vérifié sur le sandbox : 16 recettes en écart sur 626 (18 + 7
   ingrédients). Déployé sur le sandbox.
 
+- **Onglet « Suivi des incohérences » : section « Alerte sur produits
+  désactivés ».** Liste les lignes du tableau `ingredients` dont le produit lié
+  est désactivé dans le PIM (comptées dans le résumé d'incohérences). Le
+  statut activé / désactivé est chargé avec les produits liés, sans appel API
+  supplémentaire. Vérifié sur le sandbox : 150 liens vers 55 produits
+  désactivés, dans 134 recettes (ex. « Carry de poulet », ligne 13). Déployé
+  sur le sandbox.
+- **Dashboard incohérences : section « Recettes : produits liés
+  désactivés »** et 4ᵉ chiffre clé, avec le même contrôle que l'onglet.
+  Vérifié sur le sandbox : 233 incohérences au total (1 + 25 + 57 + 150).
+  Déployé sur le sandbox.
+
 ### Modifié
 - **« Ingrédients : JSON invalides » devient « Dashboard incohérences »**, la
   vue synthétique de toutes les erreurs du PIM. Dossier renommé

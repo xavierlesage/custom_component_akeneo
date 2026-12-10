@@ -23,10 +23,16 @@ export type LinkedRow = {
   link: ProductLink;
 };
 
-/** Famille et libellé du produit lié, une fois chargés. */
-export type LinkedEntity = {family: string | null; familyLabel: string | null; label: string};
+/**
+ * Famille, libellé et statut du produit lié, une fois chargés.
+ * `enabled` vaut null pour un modèle de produit (pas de statut activé / désactivé).
+ */
+export type LinkedEntity = {family: string | null; familyLabel: string | null; label: string; enabled: boolean | null};
 
-export type ForbiddenRow = LinkedRow & {entity: LinkedEntity};
+/** Ligne avec son produit lié chargé. */
+export type RowWithEntity = LinkedRow & {entity: LinkedEntity};
+export type ForbiddenRow = RowWithEntity;
+export type DisabledRow = RowWithEntity;
 
 const isProductLink = (value: unknown): value is ProductLink => {
   if (typeof value !== 'object' || value === null) return false;
@@ -61,6 +67,13 @@ export const linkKey = (link: ProductLink): string => `${link.type}:${link.id}`;
  * l'utilisateur n'a pas le droit de voir) n'est pas signalé : on ne peut pas
  * connaître sa famille.
  */
+/** Lignes dont le produit lié est désactivé dans le PIM. */
+export const findDisabledRows = (rows: LinkedRow[], entities: Map<string, LinkedEntity>): DisabledRow[] =>
+  rows.flatMap(row => {
+    const entity = entities.get(linkKey(row.link));
+    return entity && entity.enabled === false ? [{...row, entity}] : [];
+  });
+
 export const findForbiddenRows = (
   rows: LinkedRow[],
   entities: Map<string, LinkedEntity>,

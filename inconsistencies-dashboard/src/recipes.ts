@@ -1,14 +1,17 @@
 /**
- * Analyse de toutes les recettes du PIM : familles interdites dans les produits
- * liés, et cohérence entre le tableau général des ingrédients et les étapes.
+ * Analyse de toutes les recettes du PIM : familles interdites et produits
+ * désactivés parmi les produits liés, et cohérence entre le tableau général des
+ * ingrédients et les étapes.
  *
  * Les contrôles sont ceux de l'onglet « Suivi des incohérences » (projet
  * recipe-product-link-check), importés tels quels.
  */
 import {
   extractLinkedRows,
+  findDisabledRows,
   findForbiddenRows,
   linkKey,
+  type DisabledRow,
   type ForbiddenRow,
   type LinkedEntity,
   type LinkedRow,
@@ -44,11 +47,14 @@ export type StepIssue = {
 };
 
 export type ForbiddenLinkIssue = {recipe: Recipe} & ForbiddenRow;
+export type DisabledLinkIssue = {recipe: Recipe} & DisabledRow;
 
 export type RecipesReport = {
   recipeCount: number;
   stepIssues: StepIssue[];
   forbiddenLinks: ForbiddenLinkIssue[];
+  /** Produits liés désactivés dans le PIM. */
+  disabledLinks: DisabledLinkIssue[];
   /** Produits liés introuvables ou non visibles : non contrôlés. */
   unknownLinks: number;
 };
@@ -97,6 +103,7 @@ export const analyseRecipes = (
 ): RecipesReport => {
   const stepIssues: StepIssue[] = [];
   const forbiddenLinks: ForbiddenLinkIssue[] = [];
+  const disabledLinks: DisabledLinkIssue[] = [];
   let unknownLinks = 0;
 
   for (const product of recipes) {
@@ -106,6 +113,7 @@ export const analyseRecipes = (
     const rows = extractLinkedRows(values[TABLE_ATTRIBUTE], PRODUCT_LINK_COLUMN);
     unknownLinks += rows.filter(row => !entities.has(linkKey(row.link))).length;
     for (const row of findForbiddenRows(rows, entities, FORBIDDEN_FAMILIES)) forbiddenLinks.push({recipe, ...row});
+    for (const row of findDisabledRows(rows, entities)) disabledLinks.push({recipe, ...row});
 
     const steps = checkSteps(values, TABLE_ATTRIBUTE, STEP_ATTRIBUTES, INGREDIENT_COLUMN);
     if (!steps.hasSteps) continue;
@@ -129,7 +137,7 @@ export const analyseRecipes = (
     }
   }
 
-  return {recipeCount: recipes.length, stepIssues, forbiddenLinks, unknownLinks};
+  return {recipeCount: recipes.length, stepIssues, forbiddenLinks, disabledLinks, unknownLinks};
 };
 
 /** Attribut libellé de la famille des recettes (camelCase ou snake_case selon le SDK). */

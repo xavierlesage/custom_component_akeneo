@@ -20,7 +20,15 @@ Les autres familles sont autorisées. Pour chaque ligne en erreur : picto danger
 rouge, numéro de ligne, ingrédient, produit lié (cliquable, pour l'ouvrir) et
 sa famille.
 
-### 2. Ingrédients et étapes
+### 2. Alerte sur produits désactivés
+
+Signale chaque ligne du tableau **Ingrédients** dont le produit lié
+(`produit_lie`) est **désactivé** dans le PIM : numéro de ligne, ingrédient et
+produit lié (cliquable). À corriger en remplaçant le produit lié, ou en
+réactivant le produit. Les modèles de produit, qui n'ont pas de statut
+activé / désactivé, ne sont pas concernés.
+
+### 3. Ingrédients et étapes
 
 Comparaison entre le tableau général `ingredients` et les tableaux des étapes
 `etape_1_ingredients` … `etape_10_ingredients`. Un ingrédient est identifié
@@ -56,6 +64,8 @@ contrôle ne s'applique pas.
 
 - 3 168 liens produit, dont **57 vers `specifique`** dans 51 recettes, et aucun
   vers `recette` ;
+- **150 liens vers un produit désactivé** dans 134 recettes (55 produits
+  désactivés sur les 612 produits liés distincts) ;
 - **16 recettes** dont les étapes ne correspondent pas au tableau général :
   18 ingrédients utilisés dans aucune étape, 7 ingrédients cités dans une étape
   mais absents du tableau général. Il s'agit souvent d'ingrédients proches

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {extractLinkedRows, findForbiddenRows, linkKey, type LinkedEntity} from '../src/checkLinks.ts';
+import {extractLinkedRows, findDisabledRows, findForbiddenRows, linkKey, type LinkedEntity} from '../src/checkLinks.ts';
 import {FORBIDDEN_FAMILIES} from '../src/config.ts';
 
 // Extrait réel d'une recette du sandbox (format de l'API).
@@ -41,9 +41,9 @@ test('extraction : attribut absent ou vide', () => {
 test('familles interdites : specifique et recette ; produit introuvable ignoré', () => {
   const rows = extractLinkedRows(ingredients, 'produit_lie');
   const entities = new Map<string, LinkedEntity>([
-    [linkKey({type: 'product', id: 'uuid-fl'}), {family: 'fl', familyLabel: 'FL', label: 'Coriandre bouquet'}],
-    [linkKey({type: 'product', id: 'uuid-spe'}), {family: 'specifique', familyLabel: 'Produit spécifique', label: 'Mélange maison'}],
-    [linkKey({type: 'product', id: 'uuid-recette'}), {family: 'recette', familyLabel: 'Recette', label: 'Pâte brisée'}],
+    [linkKey({type: 'product', id: 'uuid-fl'}), {family: 'fl', familyLabel: 'FL', label: 'Coriandre bouquet', enabled: false}],
+    [linkKey({type: 'product', id: 'uuid-spe'}), {family: 'specifique', familyLabel: 'Produit spécifique', label: 'Mélange maison', enabled: true}],
+    [linkKey({type: 'product', id: 'uuid-recette'}), {family: 'recette', familyLabel: 'Recette', label: 'Pâte brisée', enabled: null}],
   ]);
   const forbidden = findForbiddenRows(rows, entities, FORBIDDEN_FAMILIES);
   assert.deepEqual(
@@ -57,4 +57,17 @@ test('familles interdites : specifique et recette ; produit introuvable ignoré'
 
 test('configuration : les deux familles demandées sont interdites', () => {
   assert.deepEqual([...FORBIDDEN_FAMILIES].sort(), ['recette', 'specifique']);
+});
+
+test('produits désactivés : seuls ceux dont le statut est « désactivé » (pas les modèles ni les introuvables)', () => {
+  const rows = extractLinkedRows(ingredients, 'produit_lie');
+  const entities = new Map<string, LinkedEntity>([
+    [linkKey({type: 'product', id: 'uuid-fl'}), {family: 'fl', familyLabel: 'FL', label: 'Coriandre bouquet', enabled: false}],
+    [linkKey({type: 'product', id: 'uuid-spe'}), {family: 'specifique', familyLabel: 'Produit spécifique', label: 'Mélange maison', enabled: true}],
+    [linkKey({type: 'product', id: 'uuid-recette'}), {family: 'recette', familyLabel: 'Recette', label: 'Pâte brisée', enabled: null}],
+  ]);
+  assert.deepEqual(
+    findDisabledRows(rows, entities).map(row => [row.rowNumber, row.ingredient, row.entity.label]),
+    [['3', 'Coriandre', 'Coriandre bouquet']],
+  );
 });

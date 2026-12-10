@@ -1,7 +1,7 @@
 import {linkKey, type LinkedEntity, type ProductLink} from './checkLinks.ts';
 
 type Values = Record<string, Array<{locale?: string | null; scope?: string | null; data?: unknown}>>;
-type RawEntity = {uuid?: string; code?: string; identifier?: string; family?: string | null; values?: Values};
+type RawEntity = {uuid?: string; code?: string; identifier?: string; family?: string | null; enabled?: boolean; values?: Values};
 
 const BATCH_SIZE = 100;
 
@@ -37,7 +37,7 @@ const loadFamilies = async (familyCodes: string[], locale: string): Promise<Map<
 };
 
 /**
- * Charge la famille et le libellé de chaque produit / modèle lié.
+ * Charge la famille, le libellé et le statut (activé / désactivé) de chaque produit / modèle lié.
  * Les produits sont lus par lots de 100 (un seul appel pour une recette
  * classique) ; les modèles de produit, un par un.
  */
@@ -74,7 +74,12 @@ export const loadLinkedEntities = async (links: ProductLink[], locale: string): 
   for (const [key, entity] of raw) {
     const family = entity.family ?? null;
     const info = family ? familyInfos.get(family) : undefined;
-    result.set(key, {family, familyLabel: info?.label ?? null, label: labelOf(entity, info?.labelAttribute ?? null, locale)});
+    result.set(key, {
+      family,
+      familyLabel: info?.label ?? null,
+      label: labelOf(entity, info?.labelAttribute ?? null, locale),
+      enabled: typeof entity.enabled === 'boolean' ? entity.enabled : null,
+    });
   }
   return result;
 };

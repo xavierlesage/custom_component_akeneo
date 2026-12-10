@@ -132,8 +132,11 @@ const Dashboard = ({
   const jsonCount = invalidJson.reduce((total, record) => total + record.invalidValues.length, 0);
   const stepsCount = recipes.stepIssues.length;
   const linksCount = recipes.forbiddenLinks.length;
-  const total = jsonCount + stepsCount + linksCount;
-  const recipesInError = new Set([...recipes.stepIssues, ...recipes.forbiddenLinks].map(issue => issue.recipe.uuid)).size;
+  const disabledCount = recipes.disabledLinks.length;
+  const total = jsonCount + stepsCount + linksCount + disabledCount;
+  const recipesInError = new Set(
+    [...recipes.stepIssues, ...recipes.forbiddenLinks, ...recipes.disabledLinks].map(issue => issue.recipe.uuid),
+  ).size;
 
   return (
     <>
@@ -154,6 +157,7 @@ const Dashboard = ({
         <KeyFigure label="JSON mal formés (ingrédients)" value={jsonCount} onClick={() => scrollTo('section-json')} />
         <KeyFigure label="Écarts ingrédients / étapes (recettes)" value={stepsCount} onClick={() => scrollTo('section-steps')} />
         <KeyFigure label="Produits de famille interdite (recettes)" value={linksCount} onClick={() => scrollTo('section-links')} />
+        <KeyFigure label="Produits désactivés (recettes)" value={disabledCount} onClick={() => scrollTo('section-disabled')} />
       </div>
 
       <div id="section-json">
@@ -288,6 +292,51 @@ const Dashboard = ({
               {recipes.unknownLinks} produit(s) lié(s) introuvable(s) ou non visible(s) avec vos droits : non contrôlé(s).
             </p>
           )}
+        </Section>
+      </div>
+
+      <div id="section-disabled">
+        <Section
+          title="Recettes : produits liés désactivés"
+          count={disabledCount}
+          okMessage="Aucune recette n’utilise un produit désactivé."
+        >
+          <p style={{color: GREY}}>
+            Remplacez le produit lié dans le tableau « Ingrédients » de la recette, ou réactivez le produit.
+          </p>
+          <Table>
+            <Table.Header>
+              <Table.HeaderCell> </Table.HeaderCell>
+              <Table.HeaderCell>Recette</Table.HeaderCell>
+              <Table.HeaderCell>Ligne · ingrédient</Table.HeaderCell>
+              <Table.HeaderCell>Produit lié désactivé</Table.HeaderCell>
+              <Table.HeaderCell> </Table.HeaderCell>
+            </Table.Header>
+            <Table.Body>
+              {recipes.disabledLinks.map(issue => (
+                <Table.Row
+                  key={`${issue.recipe.uuid}|${issue.locale}|${issue.scope}|${issue.rowNumber}`}
+                  onClick={() => openProduct(issue.recipe.uuid)}
+                >
+                  <Table.Cell>
+                    <Danger />
+                  </Table.Cell>
+                  <Table.Cell>
+                    <strong>{issue.recipe.label}</strong>
+                  </Table.Cell>
+                  <Table.Cell>
+                    Ligne {issue.rowNumber} · {issue.ingredient}
+                  </Table.Cell>
+                  <Table.Cell>
+                    <span style={{color: RED}}>{issue.entity.label}</span>
+                  </Table.Cell>
+                  <Table.Cell>
+                    <Open />
+                  </Table.Cell>
+                </Table.Row>
+              ))}
+            </Table.Body>
+          </Table>
         </Section>
       </div>
     </>

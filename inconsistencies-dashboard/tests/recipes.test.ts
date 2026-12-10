@@ -32,15 +32,15 @@ const recipes: RawProduct[] = [
 ];
 
 const entities = new Map<string, LinkedEntity>([
-  ['product:p-fl', {family: 'fl', familyLabel: 'FL', label: 'Cumin bio'}],
-  ['product:p-spe', {family: 'specifique', familyLabel: 'Produit spécifique', label: 'Mélange maison'}],
+  ['product:p-fl', {family: 'fl', familyLabel: 'FL', label: 'Cumin bio', enabled: false}],
+  ['product:p-spe', {family: 'specifique', familyLabel: 'Produit spécifique', label: 'Mélange maison', enabled: true}],
 ]);
 const labels = new Map([
   ['138', 'Sel et poivre'],
   ['373', 'Poivre'],
 ]);
 
-test('analyse : écarts étapes et familles interdites, sur toutes les recettes', () => {
+test('analyse : écarts étapes, familles interdites et produits désactivés, sur toutes les recettes', () => {
   const report = analyseRecipes(recipes, entities, labels, 'nom', 'fr_FR');
   assert.equal(report.recipeCount, 2);
   assert.deepEqual(
@@ -53,6 +53,10 @@ test('analyse : écarts étapes et familles interdites, sur toutes les recettes'
   assert.deepEqual(
     report.forbiddenLinks.map(issue => [issue.recipe.label, issue.rowNumber, issue.entity.label]),
     [['Poulet au curry', '3', 'Mélange maison']],
+  );
+  assert.deepEqual(
+    report.disabledLinks.map(issue => [issue.recipe.label, issue.rowNumber, issue.entity.label]),
+    [['Poulet au curry', '1', 'Cumin bio']],
   );
   assert.equal(report.unknownLinks, 1);
 });
