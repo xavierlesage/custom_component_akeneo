@@ -9,11 +9,11 @@
  *
  * Configuration : fichier .env (voir .env.example).
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AkeneoClient } from './lib/akeneo.mjs';
-import { attributeLevel, buildPlan, toCsv, valueFor } from './lib/compute.mjs';
+import { attributeLevel, buildPlan, valueFor } from './lib/compute.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const APPLY = process.argv.includes('--apply');
@@ -139,42 +139,22 @@ for (const status of ['à créer', 'à modifier', 'à vider', 'inchangé', 'igno
 
 const toWrite = plan.filter((r) => ['à créer', 'à modifier', 'à vider'].includes(r.status));
 if (toWrite.length) {
-  console.log('\nExemples :');
-  for (const r of toWrite.slice(0, 15)) {
-    console.log(`  ${r.code} [${r.groupKey}] : « ${r.currentValue ?? ''} » → « ${r.newValue ?? ''} »`);
+  console.log(`\n${APPLY ? 'Valeurs écrites' : 'Valeurs qui seraient écrites'} :`);
+  for (const r of toWrite) {
+    console.log(`  [${r.status}] ${r.code} (${r.groupKey}) : « ${r.currentValue ?? ''} » → « ${r.newValue ?? ''} »`);
   }
-  if (toWrite.length > 15) console.log(`  … et ${toWrite.length - 15} autres (voir le CSV)`);
 }
 const withNotes = plan.filter((r) => r.note);
-if (withNotes.length) console.log(`\nLignes avec remarque (codes articles absents, valeur trop longue…) : ${withNotes.length}`);
+if (withNotes.length) {
+  console.log('\nRemarques (codes articles absents, valeur trop longue…) :');
+  for (const r of withNotes) console.log(`  [${r.status}] ${r.code} (${r.groupKey ?? '—'}) : ${r.note}`);
+}
 if (anomalies.length) {
   console.log('\nVariantes de famille non traitées :');
   for (const a of anomalies) console.log(`  - ${a}`);
 }
 
-// 6. Rapport CSV
-mkdirSync(join(here, 'out'), { recursive: true });
-const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
-const csvPath = join(here, 'out', `related-colors-${APPLY ? 'apply' : 'simulation'}-${stamp}.csv`);
-writeFileSync(
-  csvPath,
-  toCsv(plan, [
-    { key: 'status', label: 'Statut' },
-    { key: 'family', label: 'Famille' },
-    { key: 'familyVariant', label: 'Variante de famille' },
-    { key: 'groupKey', label: 'Modèle matière' },
-    { key: 'parent', label: 'Modèle racine' },
-    { key: 'code', label: 'Sous-modèle' },
-    { key: 'articleCode', label: 'Code article' },
-    { key: 'groupSize', label: 'Couleurs dans le groupe' },
-    { key: 'currentValue', label: `${cfg.target} actuel` },
-    { key: 'newValue', label: `${cfg.target} calculé` },
-    { key: 'note', label: 'Remarque' },
-  ]),
-);
-console.log(`\nRapport : ${csvPath}`);
-
-// 7. Écriture (uniquement avec --apply)
+// 6. Écriture (uniquement avec --apply)
 if (APPLY && toWrite.length) {
   let ok = 0;
   const failures = [];

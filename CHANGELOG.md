@@ -12,15 +12,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   Script Node lancé depuis un serveur (API REST), pas une extension UI : une
   règle IA ou une règle native ne voit que le produit traité et ses ancêtres,
   jamais ses « frères ».
-  - Mode simulation par défaut, avec un rapport CSV dans `out/` ; écriture
-    uniquement avec `--apply`, et seulement pour les valeurs qui changent.
+  - Mode simulation par défaut ; écriture uniquement avec `--apply`, et
+    seulement pour les valeurs qui changent. Chaque valeur écrite (avant →
+    après) et chaque remarque sont affichées dans la console. Le rapport CSV
+    du début a été retiré : l'historique des modifications est dans Akeneo.
   - Familles retenues automatiquement : celles qui contiennent `related_colors`
     (21 attendues). Seules les variantes où l'attribut est au niveau 1 d'une
     variante à 2 niveaux sont traitées ; les autres sont signalées.
   - Codes d'attributs (code article, modèle matière) à confirmer dans `.env`.
   - Une valeur actuelle qui contient les mêmes codes dans un autre ordre est
     considérée comme inchangée : pas de réécriture inutile.
-  - Vérifié avec 8 tests unitaires et sur une fausse API Akeneo locale.
+  - Vérifié avec 7 tests unitaires et sur une fausse API Akeneo locale.
     Simulation sur le PIM Courrèges, famille `body` : 13 sous-modèles en
     8 groupes, aucun code article manquant, 1 couleur réellement absente
     d'une liste (`225JBD131JS02200079`).

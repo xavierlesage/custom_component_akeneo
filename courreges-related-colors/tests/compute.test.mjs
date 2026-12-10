@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { attributeLevel, buildPlan, toCsv, valueFor } from '../lib/compute.mjs';
+import { attributeLevel, buildPlan, valueFor } from '../lib/compute.mjs';
 
 const sm = (code, groupKey, articleCode = code, currentValue = null) => ({
   code, groupKey, articleCode, currentValue, family: 'f', familyVariant: 'fv', parent: groupKey,
@@ -74,10 +74,4 @@ test('buildPlan : includeSelf, codes articles absents, doublons, groupe inconnu'
 test('buildPlan : valeur trop longue pour l’attribut', () => {
   const plan = buildPlan([sm('AAAA', 'M'), sm('BBBB', 'M'), sm('CCCC', 'M')], { maxLength: 6 });
   assert.equal(plan[0].status, 'erreur');
-});
-
-test('toCsv : BOM, séparateur ; et guillemets', () => {
-  const csv = toCsv([{ a: 'x;y', b: 'il dit "oui"' }], [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }]);
-  assert.ok(csv.startsWith('﻿"A";"B"'));
-  assert.ok(csv.includes('"x;y";"il dit ""oui"""'));
 });

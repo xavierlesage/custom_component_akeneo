@@ -13,7 +13,7 @@ Ce n'est pas une extension UI : c'est un script Node lancé depuis un serveur, q
    - si `MODELE_MATIERE_ATTRIBUTE` est renseigné, sa valeur est lue sur le sous-modèle, sinon sur le modèle racine ; deux modèles racines avec le même code modèle matière forment alors un seul groupe ;
    - si ce paramètre est vide, le groupe est le modèle racine.
 5. Pour chaque sous-modèle, il calcule la liste des autres codes articles du groupe, triée et sans doublon.
-6. Il produit un rapport CSV (`out/`) et, uniquement avec `--apply`, il écrit les valeurs qui changent.
+6. Il affiche dans la console chaque valeur à écrire (avant → après) et chaque remarque. Avec `--apply` seulement, il écrit les valeurs qui changent. L'historique des modifications se consulte dans Akeneo.
 
 | Statut | Signification |
 |---|---|
@@ -28,7 +28,7 @@ Ce n'est pas une extension UI : c'est un script Node lancé depuis un serveur, q
 
 ```bash
 cp .env.example .env      # puis renseigner les accès API et les codes d'attributs
-node related-colors.mjs   # SIMULATION : rien n'est écrit, rapport CSV dans out/
+node related-colors.mjs   # SIMULATION : rien n'est écrit, les changements prévus sont affichés
 node related-colors.mjs --apply   # écriture, seulement après validation du rapport
 npm test                  # tests unitaires du calcul
 ```

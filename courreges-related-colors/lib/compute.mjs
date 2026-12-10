@@ -105,11 +105,3 @@ export function buildPlan(subModels, { separator = ';', includeSelf = false, max
     return { ...base, newValue, groupSize: group.length, status, note: notes.join(' ; ') };
   });
 }
-
-/** Petit export CSV (séparateur « ; », guillemets systématiques, BOM pour Excel). */
-export function toCsv(rows, columns) {
-  const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
-  const lines = [columns.map((c) => esc(c.label)).join(';')];
-  for (const row of rows) lines.push(columns.map((c) => esc(row[c.key])).join(';'));
-  return '﻿' + lines.join('\r\n') + '\r\n';
-}
