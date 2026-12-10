@@ -1,0 +1,122 @@
+# Changelog
+
+Toutes les évolutions notables du projet sont listées ici.
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
+
+## [Non publié]
+
+### Ajouté
+- `CHANGELOG.md` : ce fichier.
+
+### Corrigé
+- **Tableau de bord : seuls les 100 premiers ingrédients étaient analysés.**
+  Le lien vers la page suivante transmis par le SDK n'était pas reconnu, et la
+  lecture s'arrêtait à la première page. Un JSON invalide plus loin dans la
+  liste (ex. `brocoli`, 8e page) n'apparaissait donc pas. La pagination
+  accepte maintenant toutes les formes du lien « next » et, à défaut, utilise
+  le code du dernier enregistrement comme curseur (`search_after`). Vérifié
+  sur le PIM sandbox : 823 ingrédients lus, `brocoli` détecté.
+
+### Déploiement
+- Les deux extensions ont été créées sur le PIM sandbox
+  (`prosol-sandbox.cloud.akeneo.com`).
+- `make update` est refusé (403 « You are not allowed to access the web
+  API ») : le compte API peut créer une extension mais pas la modifier. En
+  attendant que ce droit lui soit donné (Système → Rôles → Permissions Web
+  API), il faut téléverser `dist/*.js` à la main dans Système → Extensions.
+
+## [0.1.0] - 2026-12-10
+
+Première version : deux extensions Akeneo SaaS (SDK scripts) pour fiabiliser
+l'attribut JSON `mode_expression` de l'entité référentielle des ingrédients.
+
+### Ajouté
+
+#### Onglet « Contrôle JSON » (`record-json-validator/`)
+- Onglet affiché dans la fiche d'un enregistrement d'entité référentielle
+  (position `pim.reference-entity-record.tab`).
+- Zone de saisie de `mode_expression`, pré-remplie avec la valeur enregistrée.
+  Si l'attribut dépend de la locale ou du canal, c'est la valeur de ceux
+  sélectionnés dans le PIM.
+- **Contrôle du JSON à la sortie du champ**, quand le texte n'est pas vide.
+  La valeur déjà enregistrée est contrôlée dès l'ouverture de l'onglet.
+- Affichage des erreurs : picto danger rouge, ligne, colonne, extrait avec
+  curseur `^`, et piste de correction en français.
+- Bouton **Enregistrer** grisé tant que le JSON est invalide. Il n'envoie que
+  `mode_expression` au PIM via l'API, affiche le message du PIM en cas de
+  refus, puis recharge la page.
+- Texte vide accepté : il supprime la valeur.
+- Bouton « Annuler les modifications ».
+- Contrôle en lecture seule des valeurs des autres locales et canaux.
+
+#### Tableau de bord « Ingrédients : JSON invalides » (`ingredients-json-report/`)
+- Page dans le menu **Activité** du PIM (position `pim.activity.navigation.tab`).
+- Lecture de tous les ingrédients (pagination de l'API, 100 par page) avec
+  compteur de progression.
+- Liste des ingrédients dont `mode_expression` est mal formé : picto danger
+  rouge, libellé et code, locale et canal, erreur avec ligne et colonne.
+- Clic sur une ligne : ouverture de la fiche de l'ingrédient.
+- Résumé (nombre en erreur sur le total) et bouton « Relancer l'analyse ».
+- Même contrôle que l'onglet : le code du validateur est partagé.
+
+#### Validateur JSON (`record-json-validator/src/jsonValidator.ts`)
+- Parseur JSON strict, indépendant du navigateur, qui donne la position exacte
+  de l'erreur.
+- Détection des fautes de frappe courantes : virgule en trop ou manquante,
+  guillemets simples ou typographiques, clé sans guillemets, `True` / `None` /
+  `undefined`, `=` au lieu de `:`, `;` au lieu de `,`, commentaires, antislash
+  non échappé, zéro en tête, virgule décimale, clé en double, accolade ou
+  crochet en trop ou mal fermé, chaîne non terminée, espace insécable, BOM.
+
+#### Outillage
+- Dossier `common/` : scripts de build et de déploiement repris du SDK officiel
+  [akeneo/extension-sdk](https://github.com/akeneo/extension-sdk).
+- Commandes `make start`, `make update`, `make watch` dans chaque extension.
+- 49 tests unitaires (`npm test`) : 45 pour l'onglet, 4 pour le tableau de bord.
+- README à la racine et dans chaque extension (installation, déploiement,
+  limites).
+- Dépôt GitHub : https://github.com/xavierlesage/custom_component_akeneo
+
+### Historique des choix (pendant le développement)
+
+Ces étapes ont eu lieu avant le premier commit ; elles expliquent la forme
+finale.
+
+1. **Contrôle après enregistrement.** La première version contrôlait les
+   attributs listés dans les *custom variables* de l'extension, ou détectait
+   automatiquement les textes commençant par `{` ou `[`, sur la version
+   enregistrée (bouton « Revérifier »). Elle proposait aussi une zone
+   « Tester un texte ».
+2. **Restriction à `mode_expression`.** Les custom variables et la détection
+   automatique ont été supprimées : seul `mode_expression` est contrôlé
+   (constante `ATTRIBUTE_CODE` dans `src/config.ts`).
+3. **Contrôle à la sortie du champ (option 1 retenue).** Contrôler après
+   l'enregistrement n'étant pas pertinent, la saisie se fait désormais dans
+   l'onglet, avec contrôle à la sortie du champ et enregistrement bloqué si le
+   JSON est invalide. La zone « Tester un texte » et le bouton « Revérifier »
+   ont été retirés.
+4. **Tableau de bord.** Il remplace le picto demandé dans la liste des
+   ingrédients, impossible à afficher à cet endroit (voir ci-dessous).
+
+### Limites connues
+- **Formulaire d'enrichissement Akeneo :** une extension SaaS ne peut ni lire
+  ni contrôler ses champs. `mode_expression` y reste modifiable sans contrôle ;
+  il faut le saisir dans l'onglet « Contrôle JSON ». Une valeur invalide
+  enregistrée par l'autre voie est signalée dans l'onglet et dans le tableau
+  de bord.
+- **Bouton « Enregistrer » natif :** une extension ne peut pas le bloquer.
+- **Liste des enregistrements :** aucune position d'extension n'existe sur cet
+  écran, d'où le tableau de bord à la place d'un picto par ligne.
+- **Rechargement après enregistrement :** enregistrer depuis l'onglet recharge
+  la page, donc les modifications non enregistrées des autres attributs sont
+  perdues. Un avertissement l'indique dans l'onglet.
+
+### À vérifier au premier déploiement
+- Le contexte transmis par Akeneo à l'onglet, non documenté :
+  `record-json-validator/src/recordContext.ts` teste plusieurs formats, puis
+  lit l'URL de la page.
+- Le code de l'entité : `ingredients` est supposé, voir
+  `ingredients-json-report/src/config.ts`.
+- Le lien vers la fiche depuis le tableau de bord :
+  `#/reference-entity/<entité>/record/<code>/enrich`, voir `recordPath()` dans
+  `ingredients-json-report/src/report.ts`.
