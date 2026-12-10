@@ -6,6 +6,20 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 ## [Non publié]
 
 ### Ajouté
+- **Nouveau script `courreges-related-colors/` (PIM Courrèges)** : renseigne
+  l'attribut `related_colors` de chaque sous-modèle couleur avec les codes
+  articles des autres couleurs du même code modèle matière, séparés par `;`.
+  Script Node lancé depuis un serveur (API REST), pas une extension UI : une
+  règle IA ou une règle native ne voit que le produit traité et ses ancêtres,
+  jamais ses « frères ».
+  - Mode simulation par défaut, avec un rapport CSV dans `out/` ; écriture
+    uniquement avec `--apply`, et seulement pour les valeurs qui changent.
+  - Familles retenues automatiquement : celles qui contiennent `related_colors`
+    (21 attendues). Seules les variantes où l'attribut est au niveau 1 d'une
+    variante à 2 niveaux sont traitées ; les autres sont signalées.
+  - Codes d'attributs (code article, modèle matière) à confirmer dans `.env`.
+  - Vérifié avec 7 tests unitaires et sur une fausse API Akeneo locale ;
+    pas encore lancé sur le PIM Courrèges.
 - `CHANGELOG.md` : ce fichier.
 - **Nouvelle extension `recipe-product-link-check/`** : panneau latéral de la
   fiche produit (position `pim.product.panel`). Sur les produits de la famille

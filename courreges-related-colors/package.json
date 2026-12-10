@@ -1,0 +1,12 @@
+{
+  "name": "courreges-related-colors",
+  "private": true,
+  "type": "module",
+  "description": "Calcule related_colors (codes articles des autres couleurs d'un même modèle matière) sur le PIM Courrèges",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "simulate": "node related-colors.mjs",
+    "apply": "node related-colors.mjs --apply",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
