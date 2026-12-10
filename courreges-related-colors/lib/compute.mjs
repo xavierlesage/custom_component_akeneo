@@ -89,8 +89,15 @@ export function buildPlan(subModels, { separator = ';', includeSelf = false, max
       return { ...base, newValue, groupSize: group.length, status: 'erreur', note: notes.join(' ; ') };
     }
 
+    // Même liste dans un autre ordre (saisie manuelle) : rien à réécrire.
+    const sameSet = (a, b) => {
+      if (!a || !b) return a === b;
+      const norm = (s) => s.split(separator).map((x) => x.trim()).filter(Boolean).sort().join('\n');
+      return norm(a) === norm(b);
+    };
+
     let status;
-    if ((sm.currentValue ?? null) === newValue) status = 'inchangé';
+    if (sameSet(sm.currentValue ?? null, newValue)) status = 'inchangé';
     else if (newValue === null) status = 'à vider';
     else if (!sm.currentValue) status = 'à créer';
     else status = 'à modifier';

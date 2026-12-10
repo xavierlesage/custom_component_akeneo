@@ -54,6 +54,11 @@ test('buildPlan : statuts inchangé / à modifier / à vider', () => {
   assert.equal(byCode.Z.status, 'à vider');
 });
 
+test('buildPlan : même liste dans un autre ordre = inchangé', () => {
+  const plan = buildPlan([sm('A', 'M', 'A', 'C ; B'), sm('B', 'M'), sm('C', 'M')]);
+  assert.equal(plan[0].status, 'inchangé');
+});
+
 test('buildPlan : includeSelf, codes articles absents, doublons, groupe inconnu', () => {
   const plan = buildPlan(
     [sm('A', 'M', 'ART1'), sm('B', 'M', null), sm('C', 'M', 'ART1'), sm('D', null)],

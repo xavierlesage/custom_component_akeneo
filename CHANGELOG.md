@@ -18,8 +18,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
     (21 attendues). Seules les variantes où l'attribut est au niveau 1 d'une
     variante à 2 niveaux sont traitées ; les autres sont signalées.
   - Codes d'attributs (code article, modèle matière) à confirmer dans `.env`.
-  - Vérifié avec 7 tests unitaires et sur une fausse API Akeneo locale ;
-    pas encore lancé sur le PIM Courrèges.
+  - Une valeur actuelle qui contient les mêmes codes dans un autre ordre est
+    considérée comme inchangée : pas de réécriture inutile.
+  - Vérifié avec 8 tests unitaires et sur une fausse API Akeneo locale.
+    Simulation sur le PIM Courrèges, famille `body` : 13 sous-modèles en
+    8 groupes, aucun code article manquant, 1 couleur réellement absente
+    d'une liste (`225JBD131JS02200079`).
 - `CHANGELOG.md` : ce fichier.
 - **Nouvelle extension `recipe-product-link-check/`** : panneau latéral de la
   fiche produit (position `pim.product.panel`). Sur les produits de la famille
