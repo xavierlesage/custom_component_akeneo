@@ -22,6 +22,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
   - Créée sur le PIM sandbox (UUID `b193b8f9-…`), visible uniquement par
     l'intégrateur (Filter by users) tant que le client n'est pas prévenu.
 
+- **Onglet « Suivi des incohérences » : section « Ingrédients et étapes ».**
+  Compare le tableau général `ingredients` aux tableaux des étapes
+  `etape_1_ingredients` … `etape_10_ingredients`, sur la colonne
+  `nom_ingredient`. Signale les ingrédients du tableau général utilisés dans
+  aucune étape (avec leurs lignes) et les ingrédients cités dans une étape mais
+  absents du tableau général (avec les étapes). Libellés des ingrédients lus
+  dans l'entité référentielle. Résumé du nombre total d'incohérences en haut de
+  l'onglet. Vérifié sur le sandbox : 16 recettes en écart sur 626 (18 + 7
+  ingrédients). Déployé sur le sandbox.
+
 ### Modifié
 - `recipe-product-link-check` : renommée « Suivi des incohérences » et
   déplacée du panneau latéral (`pim.product.panel`, où Akeneo affichait le
