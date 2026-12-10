@@ -12,7 +12,8 @@ export type InvalidValue = ValueCheck & {result: Extract<JsonValidationResult, {
 export type InvalidRecord = {code: string; label: string; invalidValues: InvalidValue[]};
 
 type RawRecord = {code: string; values?: RecordValues};
-type RawPage = {items?: unknown[]; links?: {next?: {href?: string}}};
+type RawLink = string | {href?: string} | undefined;
+type RawPage = {items?: unknown[]; links?: {next?: RawLink}; _links?: {next?: RawLink}};
 
 /** Libellé de l'enregistrement dans la locale de l'utilisateur, sinon son code. */
 const labelOf = (record: RawRecord, locale: string): string => {
@@ -29,15 +30,33 @@ export const findInvalidRecords = (records: RawRecord[], attributeCode: string, 
     return invalidValues.length > 0 ? [{code: record.code, label: labelOf(record, locale), invalidValues}] : [];
   });
 
-/** Curseur de la page suivante : paramètre search_after du lien « next ». */
+const hrefOf = (link: RawLink): string | null =>
+  typeof link === 'string' ? link : typeof link?.href === 'string' ? link.href : null;
+
+/**
+ * Curseur de la page suivante.
+ *
+ * Akeneo pagine les enregistrements avec `search_after` = code du dernier
+ * enregistrement de la page. On lit d'abord le lien « next » (sous ses
+ * différentes formes possibles selon le SDK) ; à défaut, si la page n'est pas
+ * vide, on prend le code de son dernier enregistrement. La boucle s'arrête sur
+ * une page vide.
+ */
 export const nextSearchAfter = (page: RawPage): string | null => {
-  const href = page.links?.next?.href;
-  if (!href) return null;
-  try {
-    return new URL(href, 'https://pim.invalid').searchParams.get('search_after');
-  } catch {
-    return null;
+  const items = (page.items ?? []) as Array<{code?: unknown}>;
+  if (items.length === 0) return null;
+
+  const href = hrefOf(page.links?.next) ?? hrefOf(page._links?.next);
+  if (href) {
+    try {
+      const cursor = new URL(href, 'https://pim.invalid').searchParams.get('search_after');
+      if (cursor) return cursor;
+    } catch {
+      // URL illisible : on se rabat sur le dernier code.
+    }
   }
+  const lastCode = items[items.length - 1]?.code;
+  return typeof lastCode === 'string' && lastCode !== '' ? lastCode : null;
 };
 
 /** Chemin interne de la fiche d'un enregistrement, pour PIM.navigate.internal. */
