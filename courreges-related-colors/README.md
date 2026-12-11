@@ -51,13 +51,13 @@ Pour un premier essai, vous pouvez limiter le traitement à quelques familles av
 | `INCLUDE_SELF` | inclut aussi le code article du sous-modèle lui-même dans sa liste | `false` |
 | `FAMILIES` | limite le traitement à certaines familles | toutes celles qui ont l'attribut |
 
-## État (10/12/2026)
+## État (11/12/2026)
 
 | Étape | Statut |
 |---|---|
 | Simulation sur la famille `body` (sandbox) | fait : 1 valeur corrigée avec `--apply` |
 | Simulation sur les 21 familles (sandbox) | fait : 787 sous-modèles, 750 inchangés, 37 à écrire (que des ajouts), 0 remarque |
-| Écriture sur les 21 familles (sandbox) | **en attente du GO client** (relancer une simulation juste avant) |
-| Mise en production | serveur du client + crontab horaire, voir [DEPLOY.md](DEPLOY.md) |
+| Écriture sur les 21 familles (sandbox) | fait le 11/12 après GO client : 37 sous-modèles mis à jour, 0 échec ; la simulation relancée ensuite donne 787 inchangés |
+| Mise en production | **à faire** : serveur du client + crontab horaire, voir [DEPLOY.md](DEPLOY.md) |
 
 Les journaux de simulation transmis au client sont dans `logs/`, non versionné.

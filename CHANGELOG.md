@@ -37,7 +37,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
     787 sous-modèles couleur en 463 groupes, 750 inchangés, 37 à écrire
     (31 à modifier, 6 à créer, uniquement des ajouts) dans 9 modèles matière,
     aucune remarque ni variante écartée ; 6 s, 36 appels API. Journal transmis
-    au client (`logs/`, non versionné). **Écriture en attente du GO client.**
+    au client (`logs/`, non versionné).
+  - Écriture sur les 21 familles du sandbox après GO client (11/12/2026) :
+    simulation de contrôle identique à celle du 10/12, puis `--apply` :
+    37 sous-modèles mis à jour, 0 échec. Une simulation relancée ensuite
+    donne 787 inchangés.
 - `CHANGELOG.md` : ce fichier.
 - **Nouvelle extension `recipe-product-link-check/`** : panneau latéral de la
   fiche produit (position `pim.product.panel`). Sur les produits de la famille
